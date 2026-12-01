@@ -149,26 +149,35 @@ ids come from `get-page-tool` with `mode=draft`. No MCP tool undoes this.
 ## Section templates and props
 
 **`list-section-template-tool`** (`space_uid`) — every template with its props:
-prop ids, keys, types and `allowed_values`. Read this before creating or filling
-any section.
+prop ids, keys, types, `allowed_values` and `show_as`. Read this before creating
+or filling any section.
 
 **`create-section-template-tool`** (`space_uid`, `name`, `description?`,
 `agent_description?`, `props[]`) — a reusable blueprint. `name` should match the
 component name in the codebase (`Hero`, `TeamCard`). `description` doubles as
 the component import path used by the section renderer (`components/garchi/Hero`).
-Each prop takes `key` (lowercase snake_case), `type`, and `allowed_values`
-(comma-separated, required when `type` is `select`).
+Each prop takes `key` (lowercase snake_case), `type`, `allowed_values`
+(comma-separated, required when `type` is `select`), and an optional `show_as`.
 
 Prop types: `text`, `longtext`, `richtext`, `media`, `select`, `icon_lucid`,
 `icon_hero`, `date`.
 
+`show_as` gives editors a better control without a new type, and the value
+the site receives stays a plain string. A `text` prop can be `colour`, `link`,
+`number`, `toggle` or `phone`; a `select` prop can be `palette` (every allowed
+value must be a CSS colour), `multiple` or `buttons`; a `longtext` prop can be
+`list`. Other types take none. A combination that doesn't fit is rejected.
+Allowed values may contain commas inside brackets, so `rgb(206, 46, 34)` stays
+one option. The value each one accepts is in the skill's prop table.
+
 **`update-prop-template-tool`** (`space_uid`, `section_template_id`,
-`prop_template_id`, plus any of `key`, `type`, `allowed_values`) —
+`prop_template_id`, plus any of `key`, `type`, `allowed_values`, `show_as`) —
 **destructive.** A prop template belongs to a template that may be reused across
 many pages, so changing `key` or `type` changes every section built from it and
 can leave existing values invalid for the new type. Setting `type` to `select`
-requires `allowed_values` in the same call. Renaming a key also breaks the
-matching component prop until the code is updated.
+requires `allowed_values` in the same call. Send `show_as: ""` to go back to the
+plain control; changing `type` to one without that presentation clears it.
+Renaming a key also breaks the matching component prop until the code is updated.
 
 ## Data items
 

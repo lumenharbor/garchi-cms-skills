@@ -106,6 +106,22 @@ Each entry in `props` needs the prop template `id` plus **either** `value`
 Sending `asset_id` for a non-media prop is rejected, and so is omitting it for a
 media prop. Prop keys are lowercase snake_case.
 
+A prop can also have a `show_as` (from `list-section-template-tool`): how the
+dashboard presents it, without changing its type or the plain string the site
+receives. When `show_as` is set, a non-empty `value` must fit it:
+
+| `show_as` | On type | What to send as `value` |
+| --- | --- | --- |
+| `colour` | `text` | Any CSS colour: `#CE2E22`, `rgb(206 46 34)`, `hsl(4 71% 47%)`, `tomato`, `var(--brand)` |
+| `link` | `text` | A full `http://` or `https://` URL |
+| `number` | `text` | A number, e.g. `12` or `4.5` |
+| `toggle` | `text` | `true` or `false` |
+| `phone` | `text` | A phone number, e.g. `+44 20 7946 0000` |
+| `palette` | `select` | Exactly one of the `allowed_values` (each is a CSS colour) |
+| `multiple` | `select` | One or more `allowed_values` joined by commas, no spaces: `vegan,gluten-free` |
+| `buttons` | `select` | Exactly one of the `allowed_values` |
+| `list` | `longtext` | One item per line, separated by `\n` |
+
 Pass `language_id` to write a translated value for a space language other than
 the default.
 
