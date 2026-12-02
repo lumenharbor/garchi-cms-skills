@@ -95,6 +95,7 @@ Read only what the current task needs. Do **not** fetch the full OpenAPI spec up
 - Add a consistent "missing component" fallback that fails gracefully and logs what's missing.
 - Cache/revalidate page fetches appropriately; fetch lists (assets/templates) once and reuse.
 - Prefer typed section props; validate critical CMS payload shape at boundaries where helpful.
+- A section component that maps, parses or conditionally renders a prop (a colour to a class, a toggle, a list) reads its props through the live-props hook in `references/code-snippet.md` (section 4b), so edits in the Garchi live editor show before saving.
 - Section prop values arrive as strings. When a prop template has a `show_as`, parse it in the component: `toggle` is `"true"`/`"false"` (compare with `=== "true"`), `multiple` is comma-separated (split on `,`), `list` is one item per line (split on new lines, trim, drop blanks), and `number` is numeric text. `colour` and `palette` values are CSS colours you can use as-is in a style.
 
 ## Definition of Done

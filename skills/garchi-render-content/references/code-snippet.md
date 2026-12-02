@@ -648,6 +648,74 @@ If not using a starter kit, add this script tag to root layout of the app to hav
 <script src="https://garchi.co.uk/script/index.es.js" defer></script>
 ```
 
+### 4b) Live preview for values a component transforms
+The script shows unsaved edits by finding each prop's value in the rendered page and replacing it. When a component turns a value into something else (a colour mapped to a CSS class, `"true"` that shows or hides an element, a list split into items), the value is not in the page and the edit only appears after saving. The editor lists those fields under **Not shown in the preview yet**.
+
+For such components, read the props through a live-props hook. The editor posts `{ command: "garchi:apply-changes", sectionId, changes: [{ key, value }] }` from `https://garchi.co.uk` into the page; the hook applies the changes meant for its own section (`data-garchi-section-id`, which arrives with the forwarded props) and the component re-renders. Always check the message origin. Use it for every section component that maps, parses or conditionally renders a prop; plain text and image props do not need it.
+
+React (client component; in Next.js add `"use client"`):
+```tsx
+"use client"
+import { useEffect, useState } from "react"
+
+const GARCHI_ORIGIN = "https://garchi.co.uk"
+
+/** The section's props, with any unsaved edits from the live editor applied. */
+export function useGarchiLiveProps<T extends Record<string, any>>(props: T): T {
+  const sectionId = props["data-garchi-section-id"]
+  const [edits, setEdits] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setEdits({})
+    if (!sectionId) return
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== GARCHI_ORIGIN) return
+      const message = event.data
+      if (message?.command !== "garchi:apply-changes" || message.sectionId !== sectionId) return
+      setEdits((current) => ({
+        ...current,
+        ...Object.fromEntries(message.changes.map((change: { key: string; value: string }) => [change.key, change.value])),
+      }))
+    }
+
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [sectionId])
+
+  return { ...props, ...edits }
+}
+
+// In the section component:
+// const { background, heading, ...props } = useGarchiLiveProps(rawProps)
+```
+
+Vue 3 (the `data-garchi-*` attributes arrive in `$attrs`):
+```js
+import { computed, onBeforeUnmount, onMounted, ref, useAttrs } from "vue"
+
+const GARCHI_ORIGIN = "https://garchi.co.uk"
+
+export function useGarchiLiveProps(props) {
+  const attrs = useAttrs()
+  const edits = ref({})
+
+  function onMessage(event) {
+    if (event.origin !== GARCHI_ORIGIN) return
+    const message = event.data
+    if (message?.command !== "garchi:apply-changes" || message.sectionId !== attrs["data-garchi-section-id"]) return
+    edits.value = { ...edits.value, ...Object.fromEntries(message.changes.map((change) => [change.key, change.value])) }
+  }
+
+  onMounted(() => window.addEventListener("message", onMessage))
+  onBeforeUnmount(() => window.removeEventListener("message", onMessage))
+
+  return computed(() => ({ ...props, ...edits.value }))
+}
+```
+
+Values arrive as the same plain strings the API serves; parse them exactly as on page load. Nothing is saved by these messages, and visitors never receive them. Full guide: https://garchi.co.uk/documentation/1.0/headlessweb/live-editor
+
 ### 5) Rendering quality + stability
 - Use **stable keys** when rendering sections (prefer a section id/uid; avoid array index keys if possible).
 - Add a consistent “missing component” fallback that fails gracefully (and logs what’s missing).
