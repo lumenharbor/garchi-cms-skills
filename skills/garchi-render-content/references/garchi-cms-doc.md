@@ -209,12 +209,14 @@ This preserves the original metadata structure while optimizing access.
 
 ## Data item images
 
-Each data items can have one main image generally used as a featured image and up to 8 additional images.
-Data item images are set on the item itself, not by attaching a space asset, although they may also appear in the space's asset list.
+Each data item can have one main image, generally used as a featured image, and up to 10 additional images.
+Data item images are space assets: an item links to an image in the space's media library, so the same image can also be used on pages, and it is stored once.
 
-Images can be added by visiting Garchi CMS dashboard ---> click on Manage --> Add Images
+In the dashboard, images are added on the item's page (**Add images**), by uploading a file or choosing one from the media library.
 
-Over MCP, an item's main image is set with `generate-image-tool` using `image_for: data_item` and the item's id — the create and update tools take no image argument. To put their own photo on an item, the user adds it in the dashboard.
+Over MCP, `set-data-item-images-tool` sets an item's images from the space's asset ids, and `generate-image-tool` (`image_for: data_item`) generates its main image. The create and update tools take no image argument.
+
+The content API returns the image URLs on the item as before; your rendering code does not change.
 
 
 ## Items inside items

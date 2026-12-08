@@ -45,6 +45,7 @@ prompts. Summarised:
 | **`delete-section-tool`** | — | ✅ | **✅** | — |
 | `create-data-item-tool` | — | — | — | — |
 | `update-data-item-tool` | — | — | — | — |
+| **`set-data-item-images-tool`** | — | ✅ | **✅** | — |
 | `create-category-tool` | — | — | — | — |
 | `update-category-tool` | — | ✅ | ✅ | — |
 | `create-meta-for-item-tool` | — | — | — | — |
@@ -62,7 +63,10 @@ prompts. Summarised:
 The read-only tools are safe to call freely to orient yourself. The two
 destructive content tools need explicit per-item confirmation.
 `update-social-post-tool` is marked destructive because editing an approved post
-withdraws its approval; say so before making that edit. `generate-image-tool`
+withdraws its approval; say so before making that edit.
+`set-data-item-images-tool` is marked destructive because an image the item
+stops using is deleted from the media library when nothing else uses it.
+`generate-image-tool`
 reaches an external model and spends the account's image allowance.
 
 ## Orientation
@@ -197,9 +201,9 @@ item of the same space (see "Items inside items" below). `item_type_id` links th
 1000 characters. `categories` needs at least one valid id.
 `sku`/`stock`/`price` apply only to sellable items: `price` accepts decimals
 (`19.99`) and `sku` is unique **within the space**, so the same sku may exist in
-another space. There is no image argument: an item's image is set afterwards
-with `generate-image-tool` (`image_for: data_item` plus the new item's id),
-never by attaching an asset. Images inside `detail_description` are `<img>` tags
+another space. There is no image argument: an item's images are set afterwards
+with `set-data-item-images-tool` (space assets, by asset id) or
+`generate-image-tool` (`image_for: data_item` plus the new item's id). Images inside `detail_description` are `<img>` tags
 pointing at an asset's `path`, never base64 `data:` images. Counts against the
 plan's item limit.
 
@@ -306,12 +310,26 @@ so pick an id from it directly and never loop. Clients that support MCP UI also
 show the user a gallery of the same assets; if the user picks some, their ids
 arrive as a follow-up message.
 
-The list is the space's media library: page section media, images the user
-pasted into rich-text editors, and possibly data item images. Assets belong to
-the space that owns them: `upsert-section-content-tool` rejects an `asset_id`
-from a different space. To show an image inside rich text, use the asset's
+The list is the space's media library: page section media, data item images,
+and images the user pasted into rich-text editors. Assets belong to the space
+that owns them: `upsert-section-content-tool` and `set-data-item-images-tool`
+reject an asset id from a different space. To show an image inside rich text, use the asset's
 `path` as the `<img>` `src`. An asset still in use cannot be deleted from the
 dashboard until it is removed from where it is used.
+
+**`set-data-item-images-tool`** (`space_uid`, `item_id`,
+`main_image_asset_id?`, `other_image_asset_ids?`) — sets a data item's images
+from the space's assets, as the dashboard does: the item links to each asset,
+nothing is copied and storage is counted once. Only `uploaded-image` assets of
+the item's own space, each once per item. `main_image_asset_id` is an id, or
+`null` to remove the main image; `other_image_asset_ids` is the full ordered
+list of other images (up to 10) and replaces the current ones, `[]` removes
+them. Omit an argument to leave it unchanged; call with only `space_uid` and
+`item_id` to read the images. The reply lists `main` and `others`, each with
+`asset_id` and `url`, plus `has_draft`. A live item with drafts gets the change
+in its draft; any other item becomes a draft (`published: false`). An image the
+item stops using is deleted from the media library when nothing else uses it:
+no page, other item, social post, rich text or unpublished changes.
 
 **`upload-asset-tool`** (`space_uid`, `file_name`, `file_type`,
 `file_raw_content?`, `agent_description?`) — `file_type` must be an allowed MIME
@@ -329,8 +347,8 @@ wait for confirmation before using the asset). Rate-limited per user.
 `data_item_id?`) — reaches an external model and **spends the account's monthly
 AI image allowance, shared across all spaces**. Ask the user first.
 `image_for: page` saves a reusable space asset and returns an `asset_id` for a
-section's media prop. `image_for: data_item` requires `data_item_id` and sets
-that item's main image. `orientation` is `landscape`, `portrait` or `square` —
+section's media prop. `image_for: data_item` requires `data_item_id` and
+generates that item's main image. `orientation` is `landscape`, `portrait` or `square` —
 match it to the slot. Prompt maximum 200 words; describe subject, style, colour
 and composition, leave a clear area for any text overlay, and do not ask for
 text inside the image.

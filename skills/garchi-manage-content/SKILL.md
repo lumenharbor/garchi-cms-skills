@@ -196,18 +196,33 @@ instead of free-form metadata.
 - *Page sections* use space assets. `list-assets-tool` to find one,
   `upload-asset-tool` to add one, then set the `media` prop by `asset_id`. The
   asset must belong to the same space; an id from another space is rejected.
-- *Data items* get their image from `generate-image-tool` alone. Create or
-  update the item first, then call it with `image_for: data_item` and the item
-  id. `create-data-item-tool` and `update-data-item-tool` take no image
-  argument. Their images may also appear in `list-assets-tool`, but you never
-  set a data item's image by attaching an asset.
+- *Data items* use the same space assets, like the dashboard. Create the item
+  first, then call `set-data-item-images-tool` with `main_image_asset_id` and/or
+  `other_image_asset_ids` (up to 10, in order). The item links to the asset:
+  nothing is copied and no storage is counted twice. `create-data-item-tool`
+  and `update-data-item-tool` take no image argument.
+- To let the user choose, call `list-assets-tool` for the space: clients that
+  support MCP UI show a gallery, and the ids the user picks arrive as a
+  follow-up message. Use those ids, exactly as for a page's `media` prop. If the
+  photo is not in the library yet, `upload-asset-tool` first.
+- `other_image_asset_ids` **replaces** the item's other images. Call
+  `set-data-item-images-tool` with only `space_uid` and `item_id` to read the
+  current images with their asset ids, and list every one to keep. Omit an
+  argument to leave that part unchanged; `main_image_asset_id: null` removes the
+  main image and `other_image_asset_ids: []` removes the others.
+- Removing or replacing an item image also **deletes that asset from the media
+  library** when nothing else uses it (no page, other item, social post, rich
+  text or unpublished changes). Say so before removing an image the user may
+  want to keep.
+- Only `uploaded-image` assets of the item's own space can be used, each once
+  per item. A live item with drafts gets the change in its draft; any other
+  item becomes a draft (`published: false`) until a person publishes it.
 - `generate-image-tool` covers both systems: `image_for: page` returns an
   `asset_id` to use in a section prop; `image_for: data_item` needs a
-  `data_item_id` and sets that item's main image directly.
+  `data_item_id` and generates that item's main image.
 - You cannot read the user's files, so you never supply image bytes yourself.
-  For a page asset the user supplies the file; for a data item the image is
-  generated. If the user wants their own photo on a data item, say that the
-  dashboard is the place for it (Manage → Add Images).
+  The user uploads a photo (`upload-asset-tool` opens an upload window) or picks
+  one from the library; then you set it by asset id.
 - *Images inside rich text* (`detail_description`, `richtext` props): write an
   `<img>` whose `src` is an asset's `path` from `list-assets-tool`. Never embed a
   base64 `data:` image in HTML. Images the user pastes into the dashboard editor
@@ -321,7 +336,7 @@ the Garchi dashboard rather than looking for a tool:
 
 ## Before a change that is hard to undo
 
-Two tools change or remove content that other content depends on:
+Three tools change or remove content that other content depends on:
 
 - **`delete-section-tool`** removes a section, every nested section under it, and
   all their prop values. If the page is published, the section stops appearing on
@@ -331,13 +346,17 @@ Two tools change or remove content that other content depends on:
   invalid for the new type, and published pages reflect the change. Renaming a
   key also breaks the matching component prop in the codebase until that is
   updated too.
+- **`set-data-item-images-tool`**, when it removes or replaces an image, deletes
+  that asset from the media library if nothing else uses it. Pages and other
+  items keep theirs; an image only this item used is gone.
 
-For either one:
+For any of them:
 
-1. Read first — `get-page-tool` (`mode=draft`) or `list-section-template-tool` —
+1. Read first — `get-page-tool` (`mode=draft`), `list-section-template-tool`, or
+   `set-data-item-images-tool` with only `space_uid` and `item_id` —
    so you are acting on the right target.
-2. Name the exact page and section, or the exact template and prop, and get an
-   explicit yes. "Tidy up this page" is not approval to delete anything.
+2. Name the exact page and section, the exact template and prop, or the exact
+   item and the images leaving it, and get an explicit yes. "Tidy up this page" is not approval to delete anything.
 3. Confirm one item at a time. For a batch, show the full list first.
 4. For a prop change, check what the change breaks on the rendering side and say
    so before making it.
