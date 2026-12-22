@@ -567,7 +567,7 @@ export function flattenGarchiItemMeta(item: GarchiItem): Record<string, string> 
 ## Preview mode.
 
 To enable preview mode, first check if user has provided the preview token.
-Preview token can be retrieved from the CMS dashboard by visiting Space Settings ----> Preview Token.
+Preview token can be retrieved from the CMS dashboard by opening the space, then Space ----> Settings ----> Developer ----> Preview token.
 
 The Garchi CMS editor automatically pass the space preview token and slug in the URL as query parameter as ```?preview_token=Token&slug=urlSlug```
 

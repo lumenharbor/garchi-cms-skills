@@ -1,6 +1,6 @@
 ---
 name: garchi-render-content
-description: Write the application code that fetches and renders Garchi CMS content — the server-side Garchi client, page and section renderers, nested sections, data items (blogs/products), item metadata, assets, SEO metadata and draft/preview mode — in Next, Nuxt, Laravel, SvelteKit or any other stack, via the Node SDK, PHP SDK or REST API. Use when implementing or fixing the frontend/server integration for Garchi content. Code only — to create or edit the content itself use garchi-manage-content; to plan a whole project or pick a starter kit use garchi-build-site.
+description: Write the application code that fetches and renders Garchi CMS content — the server-side Garchi client, page and section renderers, nested sections, data items (blogs/products), item metadata, assets, SEO metadata, draft/preview mode and endpoints that receive Garchi webhooks — in Next, Nuxt, Laravel, SvelteKit or any other stack, via the Node SDK, PHP SDK or REST API. Use when implementing or fixing the frontend/server integration for Garchi content. Code only — to create or edit the content itself use garchi-manage-content; to plan a whole project or pick a starter kit use garchi-build-site.
 ---
 
 # Skill: garchi-render-content
@@ -28,7 +28,8 @@ Confirm these exist before writing fetch code (starter kits create them for you)
 | `GARCHI_API_KEY` | Account API key used to authenticate all API/SDK calls. Account-level, not space-level: one key covers every space the account owns | Yes |
 | `GARCHI_SPACE_UID` | Target space UID passed to most calls | Yes |
 | `GARCHI_API_URL` | API base, `https://garchi.co.uk/api/v2` | Yes |
-| `GARCHI_PREVIEW_TOKEN` | Enables draft/preview mode. Per space (Space Settings → Preview Token) | Only if preview is needed |
+| `GARCHI_PREVIEW_TOKEN` | Enables draft/preview mode. Per space (Space → Settings → Developer → Preview token) | Only if preview is needed |
+| `GARCHI_WEBHOOK_SECRET` | Checks that a webhook request came from Garchi. Per space (Space → Settings → Developer → Webhook secret) | Only if the app receives webhooks |
 
 Nuxt keeps these values in `runtimeConfig` in `nuxt.config.ts` rather than in a
 `.env` file. Match whatever the project already uses rather than introducing a
@@ -97,6 +98,68 @@ Read only what the current task needs. Do **not** fetch the full OpenAPI spec up
 - Prefer typed section props; validate critical CMS payload shape at boundaries where helpful.
 - A section component that maps, parses or conditionally renders a prop (a colour to a class, a toggle, a list) reads its props through the live-props hook in `references/code-snippet.md` (section 4b), so edits in the Garchi live editor show before saving.
 - Section prop values arrive as strings. When a prop template has a `show_as`, parse it in the component: `toggle` is `"true"`/`"false"` (compare with `=== "true"`), `multiple` is comma-separated (split on `,`), `list` is one item per line (split on new lines, trim, drop blanks), and `number` is numeric text. `colour` and `palette` values are CSS colours you can use as-is in a style.
+
+## Receiving webhooks
+A space webhook makes Garchi `POST` to a public `https` URL when content changes, for
+example to rebuild or revalidate the site. This section covers the receiving endpoint.
+Full event list: https://garchi.co.uk/documentation/1.0/basics/space#webhooks
+
+**The secret.** Ask the user to copy it from the dashboard (Space → Settings → Developer →
+**Copy** next to **Webhook secret**) into `GARCHI_WEBHOOK_SECRET` on the server. No API call
+or MCP tool returns it. Never ask them to paste it into the chat, and never log it. All
+webhooks of a space share one secret. Regenerating it takes effect immediately, so update
+the variable at the same time.
+
+**The request.**
+
+```json
+{
+  "id": "0b8f6c0e-5a53-4c0e-9a55-1f6f0c9a7d11",
+  "type": "page.published",
+  "created_at": "2027-01-04T09:30:00+00:00",
+  "space_uid": "YOUR_SPACE_UID",
+  "data": { "id": "…", "title": "About", "path": "/about", "status": "published" }
+}
+```
+
+Headers: `X-GARCHI-SIGNATURE` (`sha256=` + HMAC SHA-256 of the raw body, keyed with the
+secret), `X-GARCHI-SECRET` (the secret itself) and `X-GARCHI-EVENT` (same as `type`).
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto"
+
+export function isFromGarchi(rawBody: string, signature: string | null, secret: string | undefined): boolean {
+  if (!secret || !signature) return false
+
+  const expected = Buffer.from("sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex"))
+  const received = Buffer.from(signature)
+
+  return expected.length === received.length && timingSafeEqual(expected, received)
+}
+
+// Next.js route handler: app/api/garchi-webhook/route.ts
+export async function POST(request: Request) {
+  const rawBody = await request.text() // before any JSON parsing
+
+  if (!isFromGarchi(rawBody, request.headers.get("x-garchi-signature"), process.env.GARCHI_WEBHOOK_SECRET)) {
+    return new Response("Invalid signature", { status: 401 })
+  }
+
+  const event = JSON.parse(rawBody)
+  // Start or queue the work for event.type here, then answer.
+  return new Response(null, { status: 204 })
+}
+```
+
+In PHP, compare with `hash_equals('sha256='.hash_hmac('sha256', $rawBody, $secret), $signature)`.
+
+**Rules.**
+- Verify against the **raw** body. Parsing and re-encoding the JSON changes it, and the check fails.
+- Exempt the route from CSRF checks and login (in Laravel, for example); the signature is its authentication.
+- Answer with a `2xx` within 10 seconds and do slow work afterwards. Any other answer is retried up to three times, after about 30 seconds, 5 minutes and 30 minutes. Redirects are not followed.
+- The same event can arrive twice (same `id`) and events can arrive out of order. Make handling safe to repeat, and fetch the current content from the API instead of relying on `data`.
+- Draft edits send events too. For a live site, act on `page.published`, `page.deleted`, `item.published`, `item.unpublished` and `item.deleted`, and ignore the rest with a `2xx`.
+- The URL must be public, so `localhost` is refused. Test the handler with a request you sign yourself, or through an `https` tunnel.
 
 ## Definition of Done
 - Pages/data items render correctly in the chosen stack.

@@ -135,7 +135,7 @@ Confirm with the user which space, then have them supply:
 | `GARCHI_API_KEY` | Account API key (dashboard → Settings → API Keys). It belongs to the account, not a space, and covers every space that account owns |
 | `GARCHI_SPACE_UID` | Target space UID |
 | `GARCHI_API_URL` | `https://garchi.co.uk/api/v2` |
-| `GARCHI_PREVIEW_TOKEN` | Per space (Space Settings). Only if draft/preview rendering is needed |
+| `GARCHI_PREVIEW_TOKEN` | Per space (Space → Settings → Developer → Preview token). Only if draft/preview rendering is needed |
 
 Exact names vary slightly per starter kit — check
 [starter-kits.md](./references/starter-kits.md). The key is **server-side
