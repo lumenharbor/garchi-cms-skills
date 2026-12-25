@@ -170,7 +170,7 @@ In PHP, compare with `hash_equals('sha256='.hash_hmac('sha256', $rawBody, $secre
 **If a page or item renders empty in `live`, check whether it is published before
 debugging the code.** Garchi serves published content only: page content writes put the
 page back into draft, and data items are created unpublished, so freshly authored content
-is missing from `live` by design until the user publishes it in the dashboard. Fetch the
+is missing from `live` by design until it is published. Fetch the
 same content in `draft` mode to confirm it exists.
 - Errors are handled without infinite retries/loops.
 - HTML content is sanitized where applicable.

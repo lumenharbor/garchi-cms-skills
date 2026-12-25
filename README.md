@@ -7,7 +7,7 @@
 <h1 align="center">Garchi CMS for AI agents</h1>
 
 <p align="center">
-Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and a production MCP integration.
+Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and the hosted Garchi MCP server.
 </p>
 
 ---
@@ -38,9 +38,10 @@ does not replace your framework, database or hosting.
 One installable integration with three parts.
 
 **MCP** — the hosted Garchi MCP server, `https://garchi.co.uk/mcp-oauth`. This
-is how an agent reads and writes your live CMS: listing spaces, creating and
+is how an agent reads and writes your CMS: listing spaces, creating and
 editing pages and sections, managing data items, categories, metadata and
-assets.
+assets. It can also publish, schedule, delete and add webhooks: see
+[What the agent can do in your account](#what-the-agent-can-do-in-your-account).
 
 **Skills** — instructions that teach an agent how to use Garchi correctly:
 
@@ -48,7 +49,7 @@ assets.
 | --- | --- |
 | [`garchi-build-site`](skills/garchi-build-site) | Orchestration: understand the goal, inspect the project, choose starter kit vs. integration, connect MCP, model the content, verify content stays editable without code changes. |
 | [`garchi-render-content`](skills/garchi-render-content) | The application code: server-side client, page and section renderers, nested sections, data items, metadata, assets, preview mode, receiving webhooks. |
-| [`garchi-manage-content`](skills/garchi-manage-content) | Content operations over MCP: pages, sections, templates, items, categories, assets — including how to handle destructive actions safely. |
+| [`garchi-manage-content`](skills/garchi-manage-content) | Content operations over MCP: pages, sections, templates, items, categories, assets, publishing, webhooks, content checks and social post drafts — including when to ask you first. |
 
 **Starter kits** — official project scaffolds for Next.js, Nuxt and Laravel,
 referenced (not copied) from
@@ -58,6 +59,50 @@ The repository is packaged as an [Agent Plugin](https://agent-plugins.org)
 (`plugin.json` + `skills/` + `mcp.json`), with thin adapters for clients that
 use their own manifest format. The skills live in one place: update a skill and
 every supported agent gets the change.
+
+## What the agent can do in your account
+
+The MCP server acts as you, within your Garchi permissions. Its tools can:
+
+- **Create and edit content.** Pages, sections, section templates, data items,
+  metadata, item types, categories, languages, assets and the brand voice.
+  - Page edits are saved as a draft. The published version stays live until the
+    draft is published.
+  - Editing a live data item either saves a draft and keeps the published
+    version live, or, in spaces without item drafts, takes the item off the live
+    site until it is published again.
+  - Some changes apply immediately, with no draft: renaming a category, moving an
+    item into or out of a parent item, uploading or editing an image, adding a
+    language or webhook, updating the brand voice, and creating a category, item
+    type or section template.
+- **Publish pages and data items to your live site.** `publish-content-tool`
+  works only when the space owner has turned on "Allow AI agents to publish" in
+  Space settings and the signed-in user has publish access. It needs a one-time
+  token from `review-publish-tool`, which expires after 30 minutes and covers
+  only the exact content reviewed.
+- **Schedule data items to publish.** Setting `scheduled_for_datetime` makes
+  Garchi publish the item automatically at that time. This does **not** depend on
+  the "Allow AI agents to publish" setting.
+- **Delete content.** `delete-section-tool` deletes a page section and everything
+  nested in it. `delete-item-meta-tool` deletes a metadata entry from an item.
+  `set-data-item-images-tool` deletes an image it removes from an item when
+  nothing else uses that image. No tool deletes a space, page, data item,
+  category or section template.
+- **Send content details to another system.** `add-webhook-tool` makes Garchi
+  call a URL each time the chosen kind of content changes, drafts included, with
+  details such as ids, titles and status. You remove webhooks in the dashboard.
+- **Send content to other AI providers.** `run-content-check-tool` sends the
+  page or file being checked, and the text of the space's pages and data items,
+  to Anthropic. `generate-image-tool` sends the image prompt to OpenAI. Each uses
+  part of your plan's monthly allowance.
+- **Draft social posts.** The agent can draft and edit posts and request
+  approval. No tool approves, schedules or publishes a social post: a person does
+  that in the dashboard.
+
+No tool takes payments, changes your plan, or changes who has access to a space.
+
+The full list, with each tool's safety annotations, is in the
+[MCP server reference](skills/garchi-manage-content/references/mcp-tools.md).
 
 ## Supported agent environments
 
@@ -153,6 +198,7 @@ SDK:
 - "Render my Garchi pages in this frontend."
 - "Add a blog to this site backed by Garchi data items."
 - "Change the pricing copy in Garchi without changing the application code."
+- "Show me what would change on the About page, then publish it."
 - "Use the official Garchi starter kit to start this project."
 
 ## Starter kits
@@ -187,12 +233,16 @@ for those, but Garchi works the same way behind them.
   nothing else.
 - **Your Garchi permissions govern access.** The MCP server acts as the signed-in
   user. The plugin grants no access beyond what that account already has.
-- **Destructive actions are confirmed.** Three tools are marked destructive —
-  `delete-section-tool`, `update-prop-template-tool` and
-  `set-data-item-images-tool` — and
-  [`garchi-manage-content`](skills/garchi-manage-content) requires an explicit,
-  per-item confirmation before removing content with any of them, on top of your client's own tool
-  approval prompts.
+- **The skills tell the agent to ask you first.**
+  [`garchi-manage-content`](skills/garchi-manage-content) tells the agent to get
+  your explicit yes before it publishes, schedules, deletes, changes a template
+  prop, removes an image or adds a webhook. This is an instruction to the agent,
+  not a check made by the server. Keep your client's own tool approval prompts
+  on: every tool that can delete or replace something is marked destructive so
+  that clients can prompt for it.
+- **You control publishing by agents.** While "Allow AI agents to publish" is off
+  in Space settings, `publish-content-tool` is refused. Scheduling a data item is
+  not covered by that setting.
 - **Application credentials stay server-side.** The `GARCHI_API_KEY` used by
   your app to read content is separate from MCP, is never exposed to the
   browser, and belongs in your own environment configuration — not in this

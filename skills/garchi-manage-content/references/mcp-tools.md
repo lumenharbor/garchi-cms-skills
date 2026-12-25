@@ -18,56 +18,76 @@ the REST API may: <https://garchi.co.uk/docs/v2.openapi>.
 Every tool declares MCP annotations, which your client may surface as approval
 prompts. Summarised:
 
-| Tool | Read-only | Idempotent | Destructive | Reaches the internet |
+| Tool | Read-only | Idempotent | Destructive | Reaches outside Garchi |
 | --- | :-: | :-: | :-: | :-: |
 | `get-garchi-cms-guide` | ✅ | ✅ | — | — |
 | `list-space-tool` | ✅ | ✅ | — | — |
 | `list-collaborated-spaces-tool` | ✅ | ✅ | — | — |
 | `list-pages-tool` | ✅ | ✅ | — | — |
+| `list-assets-tool` | ✅ | ✅ | — | — |
 | `get-page-tool` | ✅ | ✅ | — | — |
 | `list-section-template-tool` | ✅ | ✅ | — | — |
-| `list-assets-tool` | ✅ | ✅ | — | — |
 | `list-categories-tool` | ✅ | ✅ | — | — |
-| `list-data-items-tool` | ✅ | ✅ | — | — |
 | `get-data-item-tool` | ✅ | ✅ | — | — |
+| `list-data-items-tool` | ✅ | ✅ | — | — |
 | `list-item-meta-tool` | ✅ | ✅ | — | — |
 | `list-item-types-tool` | ✅ | ✅ | — | — |
+| `review-publish-tool` | ✅ | ✅ | — | — |
 | `list-language-tool` | ✅ | ✅ | — | — |
-| `create-page-tool` | — | — | — | — |
-| `update-page-tool` | — | — | — | — |
-| `create-section-tool` | — | — | — | — |
-| `create-nested-section-tool` | — | — | — | — |
-| `upsert-section-content-tool` | — | ✅ | — | — |
-| `change-section-rank-tool` | — | ✅ | — | — |
-| `change-nested-section-rank-tool` | — | ✅ | — | — |
-| `create-section-template-tool` | — | — | — | — |
-| **`update-prop-template-tool`** | — | ✅ | **✅** | — |
-| **`delete-section-tool`** | — | ✅ | **✅** | — |
-| `create-data-item-tool` | — | — | — | — |
-| `update-data-item-tool` | — | — | — | — |
-| **`set-data-item-images-tool`** | — | ✅ | **✅** | — |
-| `create-category-tool` | — | — | — | — |
-| `update-category-tool` | — | ✅ | ✅ | — |
-| `create-meta-for-item-tool` | — | — | — | — |
-| `create-item-type-tool` | — | — | — | — |
-| `upload-asset-tool` | — | — | — | — |
-| **`generate-image-tool`** | — | — | — | **✅** |
-| `add-language-to-space-tool` | — | — | — | — |
 | `list-social-channels-tool` | ✅ | ✅ | — | — |
-| `list-social-posts-tool` | ✅ | ✅ | — | — |
 | `get-social-post-tool` | ✅ | ✅ | — | — |
+| `list-social-posts-tool` | ✅ | ✅ | — | — |
+| `get-content-checks-tool` | ✅ | ✅ | — | — |
+| `list-content-calendar-tool` | ✅ | ✅ | — | — |
+| `get-brand-voice-tool` | ✅ | ✅ | — | — |
+| `create-page-tool` | — | — | — | — |
+| **`update-page-tool`** | — | — | ✅ | — |
+| `upload-asset-tool` | — | — | — | — |
+| **`generate-image-tool`** | — | — | ✅ | ✅ |
+| **`create-section-template-tool`** | — | — | ✅ | — |
+| **`update-prop-template-tool`** | — | ✅ | ✅ | — |
+| **`upsert-section-content-tool`** | — | ✅ | ✅ | — |
+| **`create-section-tool`** | — | — | ✅ | — |
+| **`create-nested-section-tool`** | — | — | ✅ | — |
+| **`delete-section-tool`** | — | ✅ | ✅ | — |
+| **`change-section-rank-tool`** | — | ✅ | ✅ | — |
+| **`change-nested-section-rank-tool`** | — | ✅ | ✅ | — |
+| `create-category-tool` | — | — | — | — |
+| **`update-category-tool`** | — | ✅ | ✅ | — |
+| **`create-data-item-tool`** | — | — | — | ✅ |
+| **`update-data-item-tool`** | — | — | ✅ | ✅ |
+| **`set-data-item-images-tool`** | — | ✅ | ✅ | — |
+| **`create-meta-for-item-tool`** | — | — | ✅ | — |
+| **`update-item-meta-tool`** | — | ✅ | ✅ | — |
+| **`delete-item-meta-tool`** | — | ✅ | ✅ | — |
+| `create-item-type-tool` | — | — | — | — |
+| **`publish-content-tool`** | — | — | ✅ | ✅ |
+| `add-language-to-space-tool` | — | — | — | — |
+| **`add-webhook-tool`** | — | ✅ | — | ✅ |
 | `create-social-post-tool` | — | — | — | — |
-| **`update-social-post-tool`** | — | ✅ | **✅** | — |
-| `request-social-post-approval-tool` | — | ✅ | — | — |
+| **`update-social-post-tool`** | — | ✅ | ✅ | — |
+| **`request-social-post-approval-tool`** | — | ✅ | ✅ | — |
+| **`run-content-check-tool`** | — | — | — | ✅ |
+| `update-content-check-tool` | — | ✅ | — | — |
+| `edit-image-tool` | — | — | — | — |
+| **`update-brand-voice-tool`** | — | ✅ | ✅ | — |
 
-The read-only tools are safe to call freely to orient yourself. The two
-destructive content tools need explicit per-item confirmation.
-`update-social-post-tool` is marked destructive because editing an approved post
-withdraws its approval; say so before making that edit.
-`set-data-item-images-tool` is marked destructive because an image the item
-stops using is deleted from the media library when nothing else uses it.
-`generate-image-tool`
-reaches an external model and spends the account's image allowance.
+The read-only tools are safe to call freely to orient yourself.
+
+**Destructive** covers any tool that can delete, replace or unpublish something,
+or put a published page into draft. Most of these are ordinary draft edits. The
+skill lists the changes that need an explicit yes first.
+
+**Reaches outside Garchi** covers tools whose effect leaves Garchi:
+- `publish-content-tool` puts content on the live site.
+- `create-data-item-tool` and `update-data-item-tool` can schedule an item to
+  publish.
+- `add-webhook-tool` makes Garchi send events to a URL.
+- `run-content-check-tool` sends content to Anthropic.
+- `generate-image-tool` sends the prompt to OpenAI.
+
+`edit-image-tool`, `list-content-calendar-tool` and the two brand voice tools
+appear only on Garchi Pro, and the content check tools on Basic and above.
 
 ## Orientation
 
@@ -138,7 +158,7 @@ and only a non-empty value is checked against `allowed_values`.
 
 **This puts the page back into draft.** `mode=live` keeps serving the last
 published version, so the live site stays intact — and the change is invisible
-to visitors until the owner republishes. Say so when you finish.
+to visitors until the draft is published. Say so when you finish.
 
 **`change-section-rank-tool`** (`space_uid`, `page_id`, `section_id`,
 `new_index`) — moves a top-level section to a new zero-based position.
@@ -147,8 +167,8 @@ to visitors until the owner republishes. Say so when you finish.
 
 **`delete-section-tool`** (`space_uid`, `section_id`, `page_id`) —
 **destructive.** Removes the section, every nested section beneath it, and all
-their prop values. On a published page it disappears from the live site. Section
-ids come from `get-page-tool` with `mode=draft`. No MCP tool undoes this.
+their prop values. The page goes into draft, and a published version keeps
+serving the section until the draft is published. Section ids come from `get-page-tool` with `mode=draft`. No MCP tool undoes this.
 
 ## Section templates and props
 
@@ -178,7 +198,8 @@ one option. The value each one accepts is in the skill's prop table.
 `prop_template_id`, plus any of `key`, `type`, `allowed_values`, `show_as`) —
 **destructive.** A prop template belongs to a template that may be reused across
 many pages, so changing `key` or `type` changes every section built from it and
-can leave existing values invalid for the new type. Setting `type` to `select`
+can leave existing values invalid for the new type. Published pages using it keep
+serving their last published content and become drafts. Setting `type` to `select`
 requires `allowed_values` in the same call. Send `show_as: ""` to go back to the
 plain control; changing `type` to one without that presentation clears it.
 Renaming a key also breaks the matching component prop until the code is updated.
@@ -188,8 +209,9 @@ Renaming a key also breaks the matching component prop until the code is updated
 **`list-data-items-tool`** (`space_uid`) — items in the space, each with its
 `parent_id` (the item it is inside, or null), so one call shows how items nest.
 
-**`get-data-item-tool`** (`space_uid`, `item_id`) — one item. `item_id` is
-numeric.
+**`get-data-item-tool`** (`space_uid`, `item_id`, `mode?`) — one item. `item_id` is
+numeric. Returns the item with its draft by default, or as published with `mode`
+`live`.
 
 **`create-data-item-tool`** (`space_uid`, `name`, `slug`, `categories[]`,
 `detail_description`, plus optional `one_liner`, `agent_description`,
@@ -210,7 +232,8 @@ plan's item limit.
 **The item is created as a draft** (`published: false`) and the content API
 serves published items only, so it is not on the user's site yet. Pass
 `scheduled_for_datetime` (`Y-m-d H:i`, in the future) to have Garchi publish it
-automatically at that time; otherwise the user publishes it in the dashboard.
+automatically at that time, whether or not the space allows AI agents to publish;
+otherwise it stays a draft until it is published.
 The result carries `published` and `scheduled_for` so you can confirm the state
 and say so.
 
@@ -219,8 +242,11 @@ same fields, all optional. Only the fields you send are written, and they are
 written as given: `stock: 0`, `price: 0` and an empty `one_liner` all land rather
 than being ignored. `item_type_id: null` removes the item's type and keeps all its
 metadata; leaving `item_type_id` out keeps the type. Likewise `parent_id: null`
-takes the item out on its own, and leaving `parent_id` out keeps its place. An updated item stays a draft unless the user has already
-published it; it does not publish itself.
+takes the item out on its own, and leaving `parent_id` out keeps its place. When a live item has drafts, the change goes into its
+draft (`has_draft: true`) and the published version stays live. Otherwise the
+update sets the item to `published: false`, which takes a live item off the site
+until it is published again. Moving an item into or out of a parent applies
+straight away. `categories` replaces the full list.
 
 **`list-categories-tool`** (`space_uid`) — categories in the space.
 
@@ -249,6 +275,34 @@ string; `type` says how to read it:
 | `date` | date string, e.g. `"2026-07-08"` |
 | `array` | JSON-stringified array, e.g. `"[\"a\",\"b\"]"` |
 | `object` | JSON-stringified object, e.g. `"{\"author\":\"Ada\"}"` |
+
+**`update-item-meta-tool`** (`space_uid`, `item_id`, `meta_id`, plus any of `key`,
+`type`, `value`) — changes one metadata entry. Entry ids are in the item's `meta`
+array from `get-data-item-tool`; entries added in a draft have negative ids.
+
+**`delete-item-meta-tool`** (`space_uid`, `item_id`, `meta_id`) —
+**destructive.** Deletes one metadata entry and returns its key, type and value,
+so it can be created again.
+
+Creating, changing or deleting metadata on a live item goes into its draft where
+the space has item drafts (`in_draft: true`). Otherwise it sets the item to
+`published: false`.
+
+## Publishing
+
+**`review-publish-tool`** (`space_uid`, `content_type`, `content_id`) — changes
+nothing. `content_type` is `page` or `data_item`; `content_id` is the id, or for a
+page its path. Returns what publishing would change, a `review_url`,
+`can_publish`, `blocked_reason` and, when publishing is allowed, a one-time
+`review_token`.
+
+**`publish-content-tool`** (`space_uid`, `content_type`, `content_id`,
+`review_token`) — **destructive.** Puts the reviewed page or item on the live
+site and cancels any schedule on an item that was not live. Call it only after the
+user has seen the review and asked to publish. The token belongs to the caller,
+expires after 30 minutes, works once, and is refused if the content changed after
+the review. Needs "Allow AI agents to publish" on in Space settings and, for a
+collaborator, publish access for AI agents.
 
 ## Items inside items
 
@@ -343,12 +397,16 @@ files, so never try to send the bytes. `file_raw_content` is for `text/plain` an
 happened: `direct` (stored already) or `browser_upload` (the user finishes it, so
 wait for confirmation before using the asset). Rate-limited per user.
 
+**`edit-image-tool`** (`space_uid`, `asset_id`, plus any of `name`, `crop`,
+`preset`, `brightness`, `contrast`, `filter`) — Garchi Pro. Saves an edited copy
+as a new asset, counted against storage. The original is not changed.
+
 **`generate-image-tool`** (`prompt`, `space_uid`, `image_for`, `orientation`,
-`data_item_id?`) — reaches an external model and **spends the account's monthly
+`data_item_id?`) — sends the prompt to an image model run by OpenAI and **spends the account's monthly
 AI image allowance, shared across all spaces**. Ask the user first.
 `image_for: page` saves a reusable space asset and returns an `asset_id` for a
 section's media prop. `image_for: data_item` requires `data_item_id` and
-generates that item's main image. `orientation` is `landscape`, `portrait` or `square` —
+generates that item's main image, replacing the current one. `orientation` is `landscape`, `portrait` or `square` —
 match it to the slot. Prompt maximum 200 words; describe subject, style, colour
 and composition, leave a clear area for any text overlay, and do not ask for
 text inside the image.
@@ -362,9 +420,53 @@ Every space starts with `en-US`.
 by i18n code (`fr-FR`, `es-ES`). Prop values are then writable per language via
 `upsert-section-content-tool`'s `language_id`.
 
+## Webhooks
+
+**`add-webhook-tool`** (`space_uid`, `entity`, `url`) — makes Garchi send a `POST`
+request to `url` each time that kind of content changes, drafts included, with
+details such as ids, titles and status. `entity` is `pages`, `items`, `assets`,
+`space` or `social`. `url` must be public and `https`. It takes effect
+immediately. Up to 20 webhooks per space; adding the same entity and URL again is
+refused. Only the space owner, or a collaborator with full MCP access, can add
+one. The secret is never returned: the user copies it from the dashboard, where
+webhooks are also viewed and removed.
+
+## Content checks
+
+Basic plan and above. A Claude model run by Anthropic does the comparison.
+
+**`run-content-check-tool`** (`space_uid`, then `url` or `asset_id`) — compares a
+public web page or an asset with the text of the space's pages and data items, and
+sends both to Anthropic. Uses one monthly run and changes no content. Returns a
+`check_id` that starts as `pending`.
+
+**`get-content-checks-tool`** (`space_uid`, `check_id?`, `asset_id?`) — one check
+with its differences, or the latest check of each source and the monthly
+allowance. Uses no run.
+
+**`update-content-check-tool`** (`space_uid`, `check_id`, plus any of `ignore`,
+`restore`, `save_page`) — records the user's decisions. `save_page: true` saves the
+checked web page's text to the media library. Applies immediately and changes no
+page or item.
+
+## Brand voice and calendar
+
+Garchi Pro.
+
+**`get-brand-voice-tool`** (`space_uid`) — the space's writing style guide and the
+answers it was drafted from.
+
+**`update-brand-voice-tool`** (`space_uid`, `guide?`, `answers?`) —
+**destructive.** Each one you send replaces the current one in full, immediately.
+An empty `guide` clears it.
+
+**`list-content-calendar-tool`** (`space_uid`, `from`, `to`, `timezone?`,
+`sources?`, `kinds?`) — scheduled, planned, published, failed and updated content
+over up to 93 days.
+
 ## Social publishing
 
-Drafting and approval requests only. No tool here approves, schedules, publishes,
+Drafting and approval requests only. No social tool approves, schedules, publishes,
 retries, or edits or deletes a post that is live on a network — a person does
 all of that in the dashboard. Full rules and examples:
 [social-publishing.md](./social-publishing.md).
@@ -418,10 +520,9 @@ guidance for that combination.
 ## What the server will not do
 
 - Create a space.
-- Publish anything. Page content writes put the page back into draft, and data
-  items are created and updated as drafts; both go live only when the owner
-  publishes them in the dashboard. Say what needs publishing when you finish.
-- Delete a page, data item, category or section template.
+- Publish without a review token, or while "Allow AI agents to publish" is off.
+  Scheduling a data item is separate: it publishes at the set time either way.
+- Delete a page, data item, category, item type, section template or webhook.
 - Restore anything. Garchi keeps automatic restore points for recent page,
   section-template and data item changes, available from the content history in
   the dashboard for a limited window, but no tool here rolls a change back.
@@ -435,10 +536,13 @@ guidance for that combination.
 - The server acts as the authenticated user. Their Garchi permissions bound
   everything an agent can do; the plugin adds no privileges of its own, and a
   space that is not theirs returns an authorization error.
-- Read tools are free to call. Write tools change live content — read, write,
-  then verify.
-- The two destructive tools need explicit per-item confirmation on top of
-  whatever approval your client asks for.
+- Read tools are free to call. Page edits go into draft. Item edits do too,
+  or unpublish the item where the space has no item drafts. Shared settings and the
+  media library change immediately. Read, write, then verify.
+- Publishing, scheduling, deleting, changing a template prop, removing an image
+  and adding a webhook need an explicit yes from the user, on top of whatever
+  approval your client asks for. The server does not check for that yes, so it is
+  yours to get.
 - Creating pages, items, categories and generated images is capped by the user's
   plan. A limit error is a billing state, not a transient failure — stop and
   report it instead of retrying.

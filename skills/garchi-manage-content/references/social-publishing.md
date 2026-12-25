@@ -16,7 +16,8 @@ publishes them in the Garchi dashboard.
 | List posts, filtered by status | Edit or delete a post that is live on the network |
 | Request approval | |
 
-No MCP tool approves, schedules or publishes, and none will appear if you ask.
+No MCP tool approves, schedules or publishes a social post, and none will appear
+if you ask. (`publish-content-tool` publishes pages and data items only.)
 When a task needs one of the right-hand actions, finish your part and tell the
 user exactly what is waiting for them.
 
@@ -32,7 +33,7 @@ nothing is sent to a social network by any of them.
 | `get-social-post-tool` | ✅ | ✅ | — |
 | `create-social-post-tool` | — | — | — |
 | `update-social-post-tool` | — | ✅ | ✅ |
-| `request-social-post-approval-tool` | — | ✅ | — |
+| `request-social-post-approval-tool` | — | ✅ | ✅ |
 
 **`list-social-channels-tool`** (`space_uid`) — the connected channels:
 `channel_id`, `provider`, `provider_label`, `account_name`, `account_type`,

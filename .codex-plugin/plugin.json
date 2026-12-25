@@ -1,7 +1,7 @@
 {
   "name": "app-698da77dd2f48191ba19e15b0b188796",
-  "version": "3.1.3",
-  "description": "Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and a production MCP integration.",
+  "version": "3.2.0",
+  "description": "Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and the hosted Garchi MCP server. Agents can create, edit, schedule and publish content, delete page sections and item metadata, and add webhooks that send content details to a URL you choose.",
   "author": {
     "name": "LumenHarbor Digital Solutions Limited",
     "email": "support@lumenharbor.co.uk",
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Garchi CMS",
     "shortDescription": "Structured content backend for sites and apps built by AI agents.",
-    "longDescription": "Garchi CMS is a headless CMS for structured content: spaces, pages built from reusable section templates, data items with categories and metadata, and assets. This plugin bundles three skills \u2014 orchestrating a build, rendering Garchi content in a frontend, and operating content over MCP \u2014 together with the hosted Garchi MCP server so the agent can read and write the user's live content.",
+    "longDescription": "Garchi CMS is a headless CMS for structured content: spaces, pages built from reusable section templates, data items with categories and metadata, and assets. This plugin bundles three skills \u2014 orchestrating a build, rendering Garchi content in a frontend, and operating content over MCP \u2014 together with the hosted Garchi MCP server so the agent can read and write the user's content. Page and item edits are saved as drafts. The agent can also publish pages and items after a review when the space owner allows it, schedule items to publish, delete page sections and item metadata, and add webhooks.",
     "developerName": "LumenHarbor Digital Solutions Limited",
     "category": "Productivity",
     "capabilities": [

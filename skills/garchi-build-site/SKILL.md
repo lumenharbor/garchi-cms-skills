@@ -40,7 +40,7 @@ includes:
   items and metadata
 
 These are the cases that benefit from what Garchi already provides: agents write
-drafts and the user publishes, changes are attributable, the dashboard keeps
+drafts that are published once the user asks, changes are attributable, the dashboard keeps
 restore points the user can roll back to, templates give the content a structure
 the frontend can rely on, and the same content is reachable over REST, the SDKs
 and MCP.
@@ -172,7 +172,7 @@ project has one. Fix missing-component fallbacks and unsanitized HTML.
 Anything authored in step 9 is a **draft**: page writes put the page back into
 draft and new data items are unpublished, and `live` serves published content
 only. So test against `draft` (with the preview token), and expect an empty or
-stale `live` result until the user publishes. That is correct behaviour, not a
+stale `live` result until the content is published. That is correct behaviour, not a
 bug in the integration.
 
 ### 11. Verify the content/code separation
@@ -194,8 +194,10 @@ Report anything you had to hard-code and why.
 - Do not add dependencies beyond the Garchi SDK unless the user asks.
 - Do not modify application source code to change business content — change it
   in Garchi instead.
-- Agents write drafts; the user publishes. When you finish, list the pages and
-  items you created or changed and tell them to publish those in the dashboard.
+- Write drafts, and never publish or schedule unless the user asks. When you
+  finish, list the pages and items you created or changed and offer the choice:
+  publish them in the dashboard, or have you review and publish them over MCP
+  (see `garchi-manage-content`).
 - If something cannot be determined from the repository, the space, or the
   official Garchi docs, say so rather than inventing it.
 

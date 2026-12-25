@@ -44,7 +44,7 @@ Pages are the building blocks of your website. They are made up of sections, whi
 
 Each page maps to Page component in your codebase. Generally a dynamic route is preferred if the framework being used (Next, Nuxt etc.) supports it. Pages are fetched using the slug (eg: /about, /contact-us), space uid and mode (live,draft).
 
-Any content change puts a page back into draft. `live` keeps serving the last published version until the owner publishes again, so an application rendering `live` never shows a half-finished edit — and equally does not show a change until it is published. Rendering `draft` needs the space's preview token. 
+Any content change puts a page back into draft. `live` keeps serving the last published version until the draft is published, so an application rendering `live` never shows a half-finished edit — and equally does not show a change until it is published. Rendering `draft` needs the space's preview token. 
 
 Page can be created using the [API](https://garchi.co.uk/docs/v2#headless-web-POSTapi-v2-space--uid--create_page), using the SDK or using the MCP tool create-page-tool.
 
@@ -136,7 +136,7 @@ The base item schema also includes optional product fields for data items such a
  
 
 
-Data items are created and updated as drafts. The content API serves published items only, so a newly written item does not appear in an application until a human publishes it in the Garchi dashboard — or until the time set in its `scheduled_for_datetime`, when Garchi publishes it automatically. An application listing items therefore only ever sees published ones.
+Data items written over MCP are drafts. The content API serves published items only, so a newly written item does not appear in an application until it is published: by a person in the Garchi dashboard, by an AI agent the space owner allows to publish, or automatically at the time set in its `scheduled_for_datetime`. An application listing items therefore only ever sees published ones.
 
 `sku` is unique within the space, and `price` accepts decimal values.
 
