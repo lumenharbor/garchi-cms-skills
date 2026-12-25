@@ -166,7 +166,7 @@ SDK:
 Bootstrap any of them:
 
 ```bash
-npx @lumenharbor/garchi-starter-kit@0.1.2 -k next
+npx @lumenharbor/garchi-starter-kit@0.1.3 -k next
 ```
 
 `-k` accepts `next`, `nuxt` or `laravel`.

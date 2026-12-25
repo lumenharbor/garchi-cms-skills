@@ -31,9 +31,10 @@ Confirm these exist before writing fetch code (starter kits create them for you)
 | `GARCHI_PREVIEW_TOKEN` | Enables draft/preview mode. Per space (Space → Settings → Developer → Preview token) | Only if preview is needed |
 | `GARCHI_WEBHOOK_SECRET` | Checks that a webhook request came from Garchi. Per space (Space → Settings → Developer → Webhook secret) | Only if the app receives webhooks |
 
-Nuxt keeps these values in `runtimeConfig` in `nuxt.config.ts` rather than in a
-`.env` file. Match whatever the project already uses rather than introducing a
-second convention.
+In the Nuxt starter kit these names start with `NUXT_`, for example
+`NUXT_GARCHI_API_KEY`, so Nuxt loads them from `.env` into `runtimeConfig`. Never put
+real values in `nuxt.config.ts`, because it is committed to git. In an existing
+project, match the env convention it already uses.
 
 **Rule:** the API key is **server-side only**. Never expose it to the client, never
 prefix it with `NEXT_PUBLIC_`/`VITE_`/`PUBLIC_`, never commit it, and never call

@@ -87,7 +87,7 @@ Look before choosing an approach:
 ### 3. Decide: starter kit or integrate
 - **Empty directory / new project** in Next, Nuxt or Laravel → propose the
   official starter kit. See [starter-kits.md](./references/starter-kits.md).
-  Those three are the only kits; do not scaffold any other name the CLI offers.
+  Those three are the only kits.
 - **Existing project of any maturity** → integrate the SDK/API into it. Do not
   replace a working application with a starter kit, and do not copy starter-kit
   files over existing conventions. Read the starter kit as a *reference* if
