@@ -1,7 +1,7 @@
 {
   "name": "garchi-cms",
   "displayName": "Garchi CMS",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and the hosted Garchi MCP server. Agents can create, edit, schedule and publish content, delete page sections and item metadata, and add webhooks that send content details to a URL you choose.",
   "author": {
     "name": "LumenHarbor Digital Solutions Limited",

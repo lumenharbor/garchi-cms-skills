@@ -29,7 +29,7 @@ Confirm these exist before writing fetch code (starter kits create them for you)
 | `GARCHI_SPACE_UID` | Target space UID passed to most calls | Yes |
 | `GARCHI_API_URL` | API base, `https://garchi.co.uk/api/v2` | Yes |
 | `GARCHI_PREVIEW_TOKEN` | Enables draft/preview mode. Per space (Space → Settings → Developer → Preview token) | Only if preview is needed |
-| `GARCHI_WEBHOOK_SECRET` | Checks that a webhook request came from Garchi. Per space (Space → Settings → Developer → Webhook secret) | Only if the app receives webhooks |
+| `GARCHI_WEBHOOK_SECRET` | Checks that a webhook request came from Garchi. One for each webhook URL (Space → Settings → Developer → Webhooks → Webhook secret) | Only if the app receives webhooks |
 
 In the Nuxt starter kit these names start with `NUXT_`, for example
 `NUXT_GARCHI_API_KEY`, so Nuxt loads them from `.env` into `runtimeConfig`. Never put
@@ -106,10 +106,15 @@ example to rebuild or revalidate the site. This section covers the receiving end
 Full event list: https://garchi.co.uk/documentation/1.0/basics/space#webhooks
 
 **The secret.** Ask the user to copy it from the dashboard (Space → Settings → Developer →
-**Copy** next to **Webhook secret**) into `GARCHI_WEBHOOK_SECRET` on the server. No API call
-or MCP tool returns it. Never ask them to paste it into the chat, and never log it. All
-webhooks of a space share one secret. Regenerating it takes effect immediately, so update
+Webhooks, **Copy** next to the **Webhook secret** for this endpoint's URL) into
+`GARCHI_WEBHOOK_SECRET` on the server. No API call or MCP tool returns it. Never ask them to
+paste it into the chat, and never log it. Regenerating it takes effect immediately, so update
 the variable at the same time.
+
+The secret belongs to the URL. Webhooks of a space with the same URL, such as one for pages
+and one for items, share a secret, so one endpoint checks one secret. Another URL has its own:
+an app with several webhook endpoints needs a separate variable for each. Older webhooks may
+still share one secret across the space.
 
 **The request.**
 
