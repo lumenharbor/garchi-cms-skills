@@ -148,12 +148,14 @@ export const garchi = new GarchiCMS({
     //headers : { key value pair of request headers}
 });
 
-export async function getPage(slug: string, mode: "draft" | "live") {
+// lang is a language code of the space, such as "fr-FR". Without it Garchi returns en-US.
+export async function getPage(slug: string, mode: "draft" | "live", lang?: string) {
     try {
         return await garchi.headless.getPage({
             slug,
             space_uid: "YOUR_SPACE_UID",
-            mode
+            mode,
+            lang
         })
     }
     catch (e) {
@@ -569,7 +571,18 @@ export function flattenGarchiItemMeta(item: GarchiItem): Record<string, string> 
 To enable preview mode, first check if user has provided the preview token.
 Preview token can be retrieved from the CMS dashboard by opening the space, then Space ----> Settings ----> Developer ----> Preview token.
 
-The Garchi CMS editor automatically pass the space preview token and slug in the URL as query parameter as ```?preview_token=Token&slug=urlSlug```
+The Garchi CMS editor adds these query parameters to the site's address:
+
+| Parameter | Value |
+| --- | --- |
+| `draft` | `true` |
+| `preview_token` | The space's preview token |
+| `slug` | The page's path, such as `/about` |
+| `lang` | The code of the **Content language** chosen in the editor, such as `fr-FR` |
+
+Example: ```?draft=true&preview_token=Token&slug=/about&lang=fr-FR```
+
+**Pass `lang` on to the page request.** Otherwise the preview stays in the default language whatever the editor chooses. The API answers 404 for a language the space does not have, and a section with no text in that language comes back in the default one.
 
 Example of Next JS draft mode API to enable preview mode. 
 
@@ -584,8 +597,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const previewToken = searchParams.get('preview_token')
   const slug = searchParams.get('slug')
-
-  
+  const lang = searchParams.get('lang')
   
   if (previewToken !== "YOUR_PREVIEW_TOKEN" || !slug) {
     return new Response('Invalid token', { status: 401 })
@@ -594,11 +606,31 @@ export async function GET(request: Request) {
   const draft = await draftMode()
   draft.enable()
 
-  redirect(slug)
+  // Keep the language: the page needs it to fetch the right content.
+  redirect(lang ? `${slug}?lang=${encodeURIComponent(lang)}` : slug)
 
 }
 
 ```
+
+Then read it in the page, in draft mode only, so published pages can still be cached:
+
+```tsx
+// app/[slug]/page.tsx
+
+import { draftMode } from 'next/headers'
+
+export default async function Page({ searchParams, params }: PageSearchParamProps & PageParams) {
+  const slug = (await params).slug || "/"
+  const { isEnabled } = await draftMode()
+  const lang = isEnabled ? (await searchParams).lang : undefined
+
+  const page = await getPage(slug, isEnabled ? 'draft' : 'live', typeof lang === 'string' ? lang : undefined)
+  // ...render as above
+}
+```
+
+If the site already has its own language routes, such as `/fr/about`, map `lang` to that route instead of adding a second way to choose a language.
 
 
 ## Good practices (Agent rules)

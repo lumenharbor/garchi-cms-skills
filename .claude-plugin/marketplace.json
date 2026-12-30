@@ -14,7 +14,7 @@
       "name": "garchi-cms",
       "source": "./",
       "description": "Build and manage structured websites and applications with Garchi CMS using AI agents, official starter kits and the hosted Garchi MCP server. Agents can create, edit, schedule and publish content, delete page sections and item metadata, and add webhooks that send content details to a URL you choose.",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "homepage": "https://garchi.co.uk",
       "repository": "https://github.com/lumenharbor/garchi-cms-skills",
       "license": "MIT",

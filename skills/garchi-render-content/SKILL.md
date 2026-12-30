@@ -100,6 +100,12 @@ Read only what the current task needs. Do **not** fetch the full OpenAPI spec up
 - A section component that maps, parses or conditionally renders a prop (a colour to a class, a toggle, a list) reads its props through the live-props hook in `references/code-snippet.md` (section 4b), so edits in the Garchi live editor show before saving.
 - Section prop values arrive as strings. When a prop template has a `show_as`, parse it in the component: `toggle` is `"true"`/`"false"` (compare with `=== "true"`), `multiple` is comma-separated (split on `,`), `list` is one item per line (split on new lines, trim, drop blanks), and `number` is numeric text. `colour` and `palette` values are CSS colours you can use as-is in a style.
 
+### D) Preview mode
+- The Garchi editor opens the site with `draft=true`, `preview_token`, `slug` and `lang` in the address. Check the token on the server, then fetch the page in `draft` mode.
+- Pass `lang` to the page request, so the preview shows the content language chosen in the editor. If the site has its own language routes, map `lang` to them.
+- Read these parameters only for previews. Published pages keep their normal caching and language handling.
+- Code: "Preview mode" in `references/code-snippet.md`.
+
 ## Receiving webhooks
 A space webhook makes Garchi `POST` to a public `https` URL when content changes, for
 example to rebuild or revalidate the site. This section covers the receiving endpoint.
@@ -170,7 +176,7 @@ In PHP, compare with `hash_equals('sha256='.hash_hmac('sha256', $rawBody, $secre
 ## Definition of Done
 - Pages/data items render correctly in the chosen stack.
 - Visual Editor attributes are preserved on all section components.
-- Preview/draft mode works (if required).
+- Preview/draft mode works (if required), and follows the content language when the space has more than one.
 
 **If a page or item renders empty in `live`, check whether it is published before
 debugging the code.** Garchi serves published content only: page content writes put the
